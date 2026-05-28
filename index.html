@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Our Cute & Crazy World! 🐾</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1, #ffb3c6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 1.5rem;
+            margin: 10px 0;
+            text-align: center;
+            text-shadow: 2px 2px #fff;
+        }
+
+        #canvas-container {
+            width: 90vw;
+            max-width: 500px;
+            height: 75vh;
+            max-height: 550px;
+            box-shadow: 0px 15px 35px rgba(255, 77, 109, 0.3);
+            border-radius: 25px;
+            background: #ffffff;
+            overflow: hidden;
+            border: 4px solid #ff758f;
+            position: relative;
+        }
+
+        /* Funny Interactive Button */
+        #dance-btn {
+            margin-top: 15px;
+            background: linear-gradient(to right, #ff4d6d, #ff758f);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background 0.3s;
+            display: none; /* Drawing ke baad dikhega */
+            font-family: inherit;
+        }
+
+        #dance-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+    <!-- p5.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+</head>
+<body>
+
+    <h1>Little Story (Saurav Mukku Oreo 😉)</h1>
+    <div id="canvas-container"></div>
+    <button id="dance-btn" onclick="goCrazy()">Party Mode: ON! 🕺💃🐾</button>
+
+    <script>
+        let progress = 0;
+        let isDancing = false;
+        let crazyMode = false;
+        let danceSpeed = 0.1;
+        let danceIntensity = 8;
+        
+        let containerW, containerH;
+
+        function setup() {
+            // Mobile responsive canvas size calculation
+            let container = document.getElementById('canvas-container');
+            containerW = container.clientWidth;
+            containerH = container.clientHeight;
+            
+            let canvas = createCanvas(containerW, containerH);
+            canvas.parent('canvas-container');
+        }
+
+        // Handle screen rotation or resize
+        function windowResized() {
+            let container = document.getElementById('canvas-container');
+            containerW = container.clientWidth;
+            containerH = container.clientHeight;
+            resizeCanvas(containerW, containerH);
+        }
+
+        function draw() {
+            background(255, 250, 250);
+            
+            // Floating background hearts & stars
+            drawEffects();
+
+            // Responsive scale factor (taki har phone screen par fit baithe)
+            let s = containerW / 500; 
+
+            // Timeline calculations
+            if (progress < 450) {
+                progress += 2; 
+            } else {
+                isDancing = true;
+                document.getElementById('dance-btn').style.display = 'block';
+            }
+
+            // Crazy Party Mode toggle logic
+            if (crazyMode) {
+                danceSpeed = 0.5;
+                danceIntensity = 25;
+            } else {
+                danceSpeed = 0.1;
+                danceIntensity = 8;
+            }
+
+            let danceOffset = isDancing ? sin(frameCount * danceSpeed) * danceIntensity : 0;
+            let crazyRotation = crazyMode ? sin(frameCount * 0.8) * 0.2 : 0;
+
+            // ----------------------------------------
+            // STEP 1: CUTE PINK UMBRELLA
+            // ----------------------------------------
+            if (progress > 30) {
+                push();
+                translate(250 * s, (160 + (isDancing ? danceOffset * 0.3 : 0)) * s);
+                if(crazyMode) rotate(sin(frameCount*0.5)*0.1);
+                
+                stroke('#ff4d6d');
+                strokeWeight(4 * s);
+                fill('#ffb3c6');
+                // Umbrella cap
+                arc(0, 0, 180 * s, 110 * s, PI, TWO_PI);
+                // Umbrella design lines
+                noFill();
+                arc(-45*s, 0, 90*s, 30*s, PI, 0);
+                arc(45*s, 0, 90*s, 30*s, PI, 0);
+                // Handle/Stick
+                stroke('#8a5a44');
+                line(0, 0, 0, 140 * s);
+                arc(15 * s, 140 * s, 30 * s, 30 * s, 0, PI);
+                pop();
+            }
+
+            // ----------------------------------------
+            // STEP 2: BOY (Me) - Light Blue Theme
+            // ----------------------------------------
+            if (progress > 120) {
+                push();
+                let boyX = 190 * s;
+                let boyY = (300 + (isDancing ? danceOffset : 0)) * s;
+                translate(boyX, boyY);
+                if(crazyMode) rotate(crazyRotation);
+
+                stroke('#4cc9f0');
+                strokeWeight(4 * s);
+                
+                // Head
+                fill(255); circle(0, 0, 45 * s);
+                // Funny Blush/Cheeks
+                noStroke(); fill(255, 182, 193); circle(-12*s, 5*s, 8*s); circle(12*s, 5*s, 8*s);
+                // Face Details
+                stroke('#333'); strokeWeight(3*s);
+                fill('#333'); circle(-10 * s, -5 * s, 5 * s); circle(10 * s, -5 * s, 5 * s); // Eyes
+                noFill(); arc(0, 5 * s, 15 * s, 12 * s, 0, PI); // Big Smile
+
+                // Body (Cute Shirt)
+                stroke('#4cc9f0'); strokeWeight(4*s);
+                fill('#e0f7fa');
+                rect(-15 * s, 22 * s, 30 * s, 60 * s, 5 * s);
+                
+                // Hands (One holding umbrella stick)
+                noFill();
+                line(-15 * s, 35 * s, -35 * s, 55 * s); // Left
+                line(15 * s, 35 * s, (250*s - boyX), (160*s + (isDancing ? danceOffset*0.3 : 0)*s) - boyY + 100*s); // Right holding umbrella
+                
+                // Crazy Legs
+                let legAnim = isDancing ? abs(danceOffset)*0.6 : 0;
+                line(-8 * s, 82 * s, -12 * s, (130 + legAnim) * s);
+                line(8 * s, 82 * s, 12 * s, (130 - legAnim) * s);
+                pop();
+            }
+
+            // ----------------------------------------
+            // STEP 3: GIRL (U) - Peach/Pink Theme
+            // ----------------------------------------
+            if (progress > 220) {
+                push();
+                let girlX = 310 * s;
+                let girlY = (300 + (isDancing ? -danceOffset : 0)) * s; // Opposite bounce
+                translate(girlX, girlY);
+                if(crazyMode) rotate(-crazyRotation);
+
+                stroke('#ff758f');
+                strokeWeight(4 * s);
+                
+                // Cute Hair back
+                fill('#6c584c'); noStroke();
+                circle(0, -5*s, 52*s);
+
+                // Head
+                stroke('#ff758f'); strokeWeight(4 * s);
+                fill(255); circle(0, 0, 45 * s);
+                // Blush
+                noStroke(); fill(255, 182, 193); circle(-12*s, 5*s, 8*s); circle(12*s, 5*s, 8*s);
+                // Eyes & Smile
+                stroke('#333'); strokeWeight(3*s);
+                fill('#333'); circle(-10 * s, -5 * s, 5 * s); circle(10 * s, -5 * s, 5 * s);
+                noFill(); arc(0, 4 * s, 15 * s, 10 * s, 0, PI);
+                
+                // Hair Front (Bangs)
+                fill('#6c584c'); noStroke();
+                arc(0, -10*s, 46*s, 25*s, PI, TWO_PI);
+                circle(-22*s, 10*s, 12*s); circle(22*s, 10*s, 12*s); // Ponytails
+
+                // Dress
+                stroke('#ff758f'); strokeWeight(4*s);
+                fill('#ffe5ec');
+                triangle(0, 22 * s, -22 * s, 82 * s, 22 * s, 82 * s);
+                
+                // Hands
+                noFill();
+                line(15 * s, 35 * s, 35 * s, 55 * s); // Right
+                line(-15 * s, 35 * s, (250*s - girlX), (160*s + (isDancing ? danceOffset*0.3 : 0)*s) - girlY + 100*s); // Left holding umbrella
+                
+                // Legs
+                let legAnimG = isDancing ? abs(danceOffset)*0.6 : 0;
+                line(-8 * s, 82 * s, -10 * s, (130 - legAnimG) * s);
+                line(8 * s, 82 * s, 10 * s, (130 + legAnimG) * s);
+                pop();
+            }
+
+            // ----------------------------------------
+            // STEP 4: OREO THE DOG (Funny & Cute)
+            // ----------------------------------------
+            if (progress > 320) {
+                push();
+                let dogX = (250 + (isDancing ? danceOffset * 1.5 : 0)) * s;
+                let dogY = (430 + (isDancing ? abs(danceOffset) * -0.7 : 0)) * s;
+                translate(dogX, dogY);
+                if(crazyMode) rotate(sin(frameCount*0.9)*0.3);
+
+                stroke('#7f5539');
+                strokeWeight(3.5 * s);
+                
+                // Dog Body
+                fill(245); ellipse(0, 0, 50 * s, 35 * s);
+                // Oreo Spot (Black patch on back)
+                fill(50); noStroke(); ellipse(5*s, -5*s, 20*s, 15*s);
+                
+                // Dog Head
+                stroke('#7f5539'); fill(245);
+                circle(-25 * s, -15 * s, 28 * s);
+                // Black Eye Patch
+                fill(50); noStroke(); circle(-28*s, -18*s, 12*s);
+                // Eyes & Nose
+                fill(255); circle(-28*s, -18*s, 4*s); // eye inside patch
+                fill(50); circle(-20*s, -14*s, 3*s); // other eye
+                fill(0); triangle(-25*s, -10*s, -22*s, -10*s, -23.5*s, -8*s); // nose
+
+                // Floppy Ears
+                stroke('#7f5539'); fill(50);
+                ellipse(-35 * s, -22 * s, 10 * s, 18 * s);
+                ellipse(-12 * s, -22 * s, 8 * s, 15 * s);
+
+                // Legs
+                stroke('#7f5539'); noFill();
+                let dogLeg = isDancing ? sin(frameCount*0.4)*5*s : 0;
+                line(-15 * s, 15 * s, -15 * s, (25 * s) + dogLeg);
+                line(-5 * s, 15 * s, -5 * s, (25 * s) - dogLeg);
+                line(5 * s, 15 * s, 5 * s, (25 * s) + dogLeg);
+                line(15 * s, 15 * s, 15 * s, (25 * s) - dogLeg);
+
+                // Wagging Tail
+                let tailWag = isDancing ? sin(frameCount * (crazyMode ? 0.9 : 0.4)) * 0.6 : 0;
+                push();
+                translate(22 * s, -5 * s);
+                rotate(tailWag);
+                stroke('#7f5539'); fill(245);
+                ellipse(10*s, -5*s, 15*s, 7*s);
+                pop();
+                pop();
+            }
+
+            // ----------------------------------------
+            // STEP 5: TEXT NAMES & ROMANTIC POP-UPS
+            // ----------------------------------------
+            strokeWeight(1);
+            textAlign(CENTER);
+            textFont('Comic Sans MS');
+
+            // "Me" Text
+            if (progress > 380) {
+                fill('#00b4d8'); textSize(18 * s);
+                text("Me 👦🏻", 190 * s, (240 + (isDancing ? danceOffset : 0)) * s);
+            }
+            // "U" Text
+            if (progress > 410) {
+                fill('#ff4d6d'); textSize(18 * s);
+                text("U 👧🏻", 310 * s, (240 + (isDancing ? -danceOffset : 0)) * s);
+                
+                // Heart between Me and U
+                push();
+                translate(250*s, (230 + (isDancing ? sin(frameCount*0.1)*5 : 0))*s);
+                fill('#ff0054'); noStroke();
+                heart(0, 0, 12 * s);
+                pop();
+            }
+            // "Oreo" Text
+            if (progress > 440) {
+                fill('#7f5539'); textSize(16 * s);
+                text(crazyMode ? "Oreo is Going Wild!! 🤪" : "Oreo 🐾", 250 * s, (485 + (isDancing ? abs(danceOffset)*-0.5 : 0)) * s);
+            }
+        }
+
+        // Helper Heart Shape Function
+        function heart(x, y, size) {
+            beginShape();
+            vertex(x, y);
+            bezierVertex(x - size/2, y - size/2, x - size, y + size/3, x, y + size);
+            bezierVertex(x + size, y + size/3, x + size/2, y - size/2, x, y);
+            endShape(CLOSE);
+        }
+
+        // Background elements (Hearts and Stars)
+        let items = [];
+        function drawEffects() {
+            if (frameCount % 20 == 0) {
+                items.push({
+                    x: random(width),
+                    y: height + 20,
+                    size: random(6, 18),
+                    speed: random(1.5, 4),
+                    type: random(['heart', 'star']),
+                    color: random(['#ffb3c6', '#ff85a1', '#ffe5ec', '#ffeb3b'])
+                });
+            }
+            for (let i = items.length - 1; i >= 0; i--) {
+                fill(items[i].color);
+                noStroke();
+                if (items[i].type === 'heart') {
+                    heart(items[i].x, items[i].y, items[i].size);
+                } else {
+                    // Star shape
+                    ellipse(items[i].x, items[i].y, items[i].size, items[i].size);
+                }
+                items[i].y -= items[i].speed;
+                if (items[i].y < -20) items.splice(i, 1);
+            }
+        }
+
+        // Funny Button Function
+        function goCrazy() {
+            crazyMode = !crazyMode;
+            let btn = document.getElementById('dance-btn');
+            if(crazyMode) {
+                btn.innerHTML = "Stop the Madness! 😂🕺";
+                btn.style.background = "linear-gradient(to right, #ff0054, #ff5400)";
+            } else {
+                btn.innerHTML = "Party Mode: ON! 🕺💃🐾";
+                btn.style.background = "linear-gradient(to right, #ff4d6d, #ff758f)";
+            }
+        }
+    </script>
+</body>
+</html>
